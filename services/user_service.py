@@ -1,0 +1,161 @@
+
+import hashlib
+import secrets
+
+import psycopg
+
+from database.database import get_connection
+
+
+ALLOWED_ROLES = ("Администратор", "Пользователь")
+
+
+# Создание хеша пароля
+def hash_password(password):
+    salt = secrets.token_bytes(16)
+
+    digest = hashlib.pbkdf2_hmac(
+        "sha256",
+        password.encode("utf-8"),
+        salt,
+        200_000
+    )
+
+    return salt.hex() + "$" + digest.hex()
+
+
+# Получение пользователя по логину
+def get_user_by_login(login):
+    with get_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT id, login, password_hash,
+                       role, is_blocked, failed_attempts
+                FROM users
+                WHERE login = %s
+                """,
+                (login,)
+            )
+
+            return cursor.fetchone()
+
+
+# Получение пользователя по ID
+def get_user_by_id(user_id):
+    with get_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT id, login, password_hash,
+                       role, is_blocked, failed_attempts
+                FROM users
+                WHERE id = %s
+                """,
+                (user_id,)
+            )
+
+            return cursor.fetchone()
+
+
+# Получение всех пользователей
+def get_all_users():
+    with get_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT id, login, password_hash,
+                       role, is_blocked, failed_attempts
+                FROM users
+                ORDER BY id
+                """
+            )
+
+            return cursor.fetchall()
+
+
+# Создание нового пользователя
+def create_user(login, password, role):
+    login = login.strip()
+
+    if not login or not password:
+        raise ValueError("Логин и пароль обязательны.")
+
+    if len(login) > 50:
+        raise ValueError("Логин не должен превышать 50 символов.")
+
+    if role not in ALLOWED_ROLES:
+        raise ValueError("Указана недопустимая роль.")
+
+    password_hash = hash_password(password)
+
+    try:
+        with get_connection() as conn:
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    """
+                    INSERT INTO users (login, password_hash, role)
+                    VALUES (%s, %s, %s)
+                    RETURNING id
+                    """,
+                    (login, password_hash, role)
+                )
+
+                return cursor.fetchone()["id"]
+
+    except psycopg.errors.UniqueViolation:
+        return None
+
+
+# Изменение логина и роли пользователя
+def update_user(user_id, login, role):
+    login = login.strip()
+
+    if not login or len(login) > 50:
+        raise ValueError("Проверьте логин.")
+
+    if role not in ALLOWED_ROLES:
+        raise ValueError("Указана недопустимая роль.")
+
+    try:
+        with get_connection() as conn:
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    """
+                    UPDATE users
+                    SET login = %s, role = %s
+                    WHERE id = %s
+                    """,
+                    (login, role, user_id)
+                )
+
+                return cursor.rowcount > 0
+
+    except psycopg.errors.UniqueViolation:
+        return False
+
+
+# Изменение состояния блокировки пользователя
+def set_block_state(user_id, is_blocked, failed_attempts):
+    if not isinstance(is_blocked, bool):
+        raise ValueError("is_blocked должен быть True или False.")
+
+    if not isinstance(failed_attempts, int):
+        raise ValueError("Количество попыток должно быть целым числом.")
+
+    if not 0 <= failed_attempts <= 3:
+        raise ValueError("Количество попыток должно быть от 0 до 3.")
+
+    with get_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                """
+                UPDATE users
+                SET is_blocked = %s,
+                    failed_attempts = %s
+                WHERE id = %s
+                """,
+                (is_blocked, failed_attempts, user_id)
+            )
+
+            return cursor.rowcount > 0
