@@ -1,13 +1,12 @@
 
 from services.user_service import (
     create_user,
-    get_user_by_login,
-    get_user_by_id,
     get_all_users,
+    get_user_by_id,
+    get_user_by_login,
+    set_block_state,
     update_user,
-    set_block_state
 )
-
 
 # Тестовый пользователь
 login = "lab6_test_user"
