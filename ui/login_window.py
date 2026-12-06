@@ -1,7 +1,7 @@
 
 import tkinter as tk
-from tkinter import messagebox
 from pathlib import Path
+from tkinter import messagebox
 
 from services.auth_service import authenticate_user
 from ui.captcha_widget import CaptchaWidget

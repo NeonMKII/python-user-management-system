@@ -1,10 +1,9 @@
 from services.user_service import (
     get_user_by_login,
-    verify_password,
     register_failed_attempt,
     reset_failed_attempts,
+    verify_password,
 )
-
 
 INVALID_MESSAGE = (
     "Вы ввели неверный логин или пароль. "
