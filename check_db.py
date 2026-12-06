@@ -1,3 +1,4 @@
+import psycopg
 
 from services.user_service import (
     create_user,
@@ -71,7 +72,6 @@ try:
     )
 
     print("Результат блокировки:", block_result)
-
-except Exception as error:
-    print("Ошибка при работе с базой данных:")
-    print(error)
+except psycopg.Error as error:
+        print("Ошибка при работе с базой данных:")
+        print(error)

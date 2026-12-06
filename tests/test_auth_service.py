@@ -14,7 +14,7 @@ def test_successful_authentication(test_db):
         "Пользователь",
     )
 
-    status, user, message = authenticate_user(
+    status, user, _message = authenticate_user(
         "auth_user",
         "Secret123",
         True,
@@ -32,7 +32,7 @@ def test_wrong_password(test_db):
         "Пользователь",
     )
 
-    status, user, message = authenticate_user(
+    status, user, _message = authenticate_user(
         "wrong_password_user",
         "WrongPassword",
         True,
@@ -50,7 +50,7 @@ def test_block_after_three_attempts(test_db):
     )
 
     for _ in range(3):
-        status, user, message = authenticate_user(
+        _status, user, _message = authenticate_user(
             "lock_user",
             "WrongPassword",
             True,
@@ -86,7 +86,7 @@ def test_login_after_unblock(test_db):
 
     unblock_user(user["id"])
 
-    status, authenticated_user, message = authenticate_user(
+    status, authenticated_user, _ = authenticate_user(
         "unblock_login_user",
         "Secret123",
         True,

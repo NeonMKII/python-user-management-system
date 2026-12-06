@@ -1,5 +1,6 @@
-
 from tkinter import messagebox, ttk
+
+import psycopg2
 
 from services.user_service import (
     get_all_users,
@@ -195,10 +196,10 @@ class AdminWindow:
                     ),
                 )
 
-        except Exception as error:
+        except (psycopg2.Error, ValueError) as error:  # перехватываем ошибки БД и валидации
             messagebox.showerror(
-                "Ошибка",
-                f"Не удалось загрузить пользователей:\n{error}",
+                "Ошибка", 
+                f"Не удалось загрузить пользователей:\n{error}"
             )
 
     def add_user(self):
@@ -242,7 +243,7 @@ class AdminWindow:
                 user=user,
             )
 
-        except Exception as error:
+        except Exception as error: # noqa: BLE001
             messagebox.showerror(
                 "Ошибка",
                 f"Не удалось открыть пользователя:\n{error}",
@@ -272,7 +273,7 @@ class AdminWindow:
                     message,
                 )
 
-        except Exception as error:
+        except Exception as error: # noqa: BLE001
             messagebox.showerror(
                 "Ошибка",
                 f"Не удалось разблокировать пользователя:\n{error}",
