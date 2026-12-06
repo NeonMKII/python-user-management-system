@@ -1,7 +1,7 @@
 
 import tkinter as tk
-from tkinter import messagebox
 from pathlib import Path
+from tkinter import messagebox
 
 from services.auth_service import authenticate_user
 from ui.captcha_widget import CaptchaWidget
@@ -126,12 +126,10 @@ class LoginWindow:
 
                 self.captcha_puzzle.reset()
 
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001
             messagebox.showerror(
                 "Ошибка",
-                "Не удалось выполнить авторизацию.\n"
-                "Проверьте подключение к PostgreSQL.\n\n"
-                f"Подробности: {error}"
+                str(error) # если выводите текст ошибки
             )
 
         finally:
