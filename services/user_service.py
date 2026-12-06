@@ -2,7 +2,6 @@ import hashlib
 import hmac
 import hashlib
 import secrets
-
 import psycopg
 
 from database.database import get_connection
@@ -170,7 +169,7 @@ def verify_password(password, stored_hash):
             "sha256",
             password.encode("utf-8"),
             bytes.fromhex(salt_hex),
-            200_000,
+            200_000
         )
 
         return hmac.compare_digest(
